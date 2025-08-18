@@ -1,14 +1,20 @@
 package se.lexicon.vxo.service;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.junit.jupiter.api.Test;
+import se.lexicon.vxo.data.JsonReader;
 import se.lexicon.vxo.model.Gender;
 import se.lexicon.vxo.model.Person;
 import se.lexicon.vxo.model.PersonDto;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -38,7 +44,9 @@ public class StreamExercise {
     public void task2() {
         long amount = 0;
 
-        // todo: write your code here
+        List<Person> list = new ArrayList<>(JsonReader.getInstance().read());
+        amount = list.stream().count();
+
 
         assertEquals(10000, amount);
     }
@@ -51,7 +59,9 @@ public class StreamExercise {
         long amount = 0;
         int expected = 90;
 
-        // todo: write your code here
+        amount = JsonReader.getInstance().read().stream()
+                .filter(person -> person.getLastName().equalsIgnoreCase("Andersson"))
+                .count();
 
         assertEquals(expected, amount);
     }
@@ -64,9 +74,10 @@ public class StreamExercise {
         int expectedSize = 4988;
         List<Person> females = null;
 
-        // todo: write your code here
+       females = JsonReader.getInstance().read().stream().filter(person -> person.getGender()
+                ==Gender.FEMALE).collect(Collectors.toList());
 
-        assertNotNull(females);
+       assertNotNull(females);
         assertEquals(expectedSize, females.size());
     }
 
@@ -79,7 +90,8 @@ public class StreamExercise {
         Set<LocalDate> dates = null;
 
 
-        // todo: write your code here
+        dates = JsonReader.getInstance().read().stream().map(Person::getDateOfBirth)
+                .collect(Collectors.toCollection(TreeSet::new));
 
 
         assertNotNull(dates);
@@ -96,7 +108,8 @@ public class StreamExercise {
 
         Person[] result = null;
 
-        // todo: write your code here
+        result = JsonReader.getInstance().read().stream().filter(person -> person.getFirstName()
+                .equalsIgnoreCase("Erik")).toArray(Person[]::new);
 
 
         assertNotNull(result);
@@ -112,7 +125,8 @@ public class StreamExercise {
 
         Optional<Person> optional = null;
 
-        // todo: write your code here
+        optional = JsonReader.getInstance().read().stream().filter(person -> person.getPersonId()==5436)
+                .findFirst();
 
 
         assertNotNull(optional);
@@ -129,7 +143,7 @@ public class StreamExercise {
 
         Optional<Person> optional = null;
 
-        // todo: write your code here
+        optional = JsonReader.getInstance().read().stream().min(Comparator.comparing(Person::getDateOfBirth));
 
         assertNotNull(optional);
         assertEquals(expectedBirthDate, optional.get().getDateOfBirth());
@@ -145,7 +159,10 @@ public class StreamExercise {
 
         List<PersonDto> dtoList = null;
 
-        // todo: write your code here
+        dtoList = JsonReader.getInstance().read().stream()
+                .filter(person -> person.getDateOfBirth().isBefore(date))
+                .map(person -> new PersonDto(person.getPersonId(), String.format("%s %s", person.getFirstName(),
+                        person.getLastName()))).collect(Collectors.toList());
 
 
         assertNotNull(dtoList);
@@ -164,7 +181,12 @@ public class StreamExercise {
 
         Optional<String> optional = null;
 
-        // todo: write your code here
+        optional = JsonReader.getInstance().read().stream().filter(person -> person.getPersonId()==5914)
+                        .findFirst().map(Person::getDateOfBirth)
+                        .map(localDate -> localDate.format(DateTimeFormatter
+                                .ofPattern("EEEE dd MMMM yyyy", Locale.ENGLISH)))
+                .map(String::toUpperCase);
+
 
 
         assertNotNull(optional);
@@ -183,7 +205,8 @@ public class StreamExercise {
         double expected = 54.42;
         double averageAge = 0;
 
-        // todo: write your code here
+        averageAge = JsonReader.getInstance().read().stream().mapToInt(personToAge).average()
+                .getAsDouble();
 
         assertTrue(averageAge > 0);
         assertEquals(expected, averageAge, .01);
@@ -198,7 +221,9 @@ public class StreamExercise {
 
         String[] result = null;
 
-        // todo: write your code here
+        result = JsonReader.getInstance().read().stream().filter(person -> person.getFirstName()
+                .equalsIgnoreCase(new StringBuilder(person.getFirstName()).reverse().toString()))
+                .map(Person::getFirstName).distinct().sorted().toArray(String[]::new);
 
         assertNotNull(result);
         assertArrayEquals(expected, result);
@@ -212,7 +237,7 @@ public class StreamExercise {
         int expectedSize = 107;
         Map<String, List<Person>> personMap = null;
 
-        // todo: write your code here
+        personMap = JsonReader.getInstance().read().stream().collect(Collectors.groupingBy(Person::getLastName));
 
         assertNotNull(personMap);
         assertEquals(expectedSize, personMap.size());
@@ -225,7 +250,14 @@ public class StreamExercise {
     public void task14() {
         LocalDate[] _2020_dates = null;
 
-        // todo: write your code here
+        LocalDate startDay  = LocalDate.of(2020, 1, 1);
+        int days = startDay.isLeapYear() ? 366:365;
+
+        _2020_dates = Stream.iterate(startDay,
+                localDate -> localDate.plusDays(1))
+                .limit(days)
+                .toArray(LocalDate[]::new);
+
 
         assertNotNull(_2020_dates);
         assertEquals(366, _2020_dates.length);
