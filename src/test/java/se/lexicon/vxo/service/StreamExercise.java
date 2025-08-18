@@ -7,6 +7,7 @@ import se.lexicon.vxo.model.PersonDto;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
@@ -188,7 +189,11 @@ public class StreamExercise {
         Optional<String> optional = null;
 
         // todo: write your code here
-
+        optional = PeopleImpl.getInstance().getPeople().stream()
+                .filter(person -> person.getPersonId() == personId)
+                .map(person -> person.getDateOfBirth()
+                        .format(DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy").withLocale(Locale.ENGLISH)).toUpperCase())
+                .findFirst();
 
         assertNotNull(optional);
         assertTrue(optional.isPresent());
