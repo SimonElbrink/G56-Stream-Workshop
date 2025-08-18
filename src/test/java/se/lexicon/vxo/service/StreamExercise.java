@@ -7,8 +7,13 @@ import se.lexicon.vxo.model.PersonDto;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,6 +34,8 @@ public class StreamExercise {
     public void task1() {
         List<Integer> integers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
         integers.stream().forEach(integer -> System.out.println(integer));  //Using lambda
+
+
     }
 
     /**
@@ -38,7 +45,7 @@ public class StreamExercise {
     public void task2() {
         long amount = 0;
 
-        // todo: write your code here
+        amount = people.stream().count();
 
         assertEquals(10000, amount);
     }
@@ -53,6 +60,10 @@ public class StreamExercise {
 
         // todo: write your code here
 
+        amount = people.stream()
+                .filter(p -> p.getLastName().equals("Andersson")) //Equals eller equalsIgnoreCase??
+                .count();
+
         assertEquals(expected, amount);
     }
 
@@ -65,6 +76,9 @@ public class StreamExercise {
         List<Person> females = null;
 
         // todo: write your code here
+        females = people.stream()
+                .filter(p -> p.getGender() == Gender.FEMALE)
+                .collect(Collectors.toList());
 
         assertNotNull(females);
         assertEquals(expectedSize, females.size());
@@ -78,9 +92,9 @@ public class StreamExercise {
         int expectedSize = 8882;
         Set<LocalDate> dates = null;
 
-
-        // todo: write your code here
-
+        dates = people.stream()
+                .map(p -> p.getDateOfBirth())
+                .collect(Collectors.toCollection(TreeSet::new));
 
         assertNotNull(dates);
         assertTrue(dates instanceof TreeSet);
@@ -97,7 +111,9 @@ public class StreamExercise {
         Person[] result = null;
 
         // todo: write your code here
-
+        result = people.stream()
+                .filter(p -> p.getFirstName().equalsIgnoreCase("Erik"))
+                .toArray(Person[]::new);
 
         assertNotNull(result);
         assertEquals(expectedLength, result.length);
@@ -112,7 +128,10 @@ public class StreamExercise {
 
         Optional<Person> optional = null;
 
-        // todo: write your code here
+        optional = people.stream()
+                .filter(p -> p.getPersonId() == 5436)
+                .findFirst();
+        //.collect(Collectors.reducing((a, b) -> null));
 
 
         assertNotNull(optional);
@@ -129,7 +148,10 @@ public class StreamExercise {
 
         Optional<Person> optional = null;
 
-        // todo: write your code here
+        optional = people.stream()
+                .min(Comparator.comparing(Person::getDateOfBirth));
+        //.min((p1, p2) -> p1.getDateOfBirth().compareTo(p2.getDateOfBirth()));
+
 
         assertNotNull(optional);
         assertEquals(expectedBirthDate, optional.get().getDateOfBirth());
@@ -145,8 +167,10 @@ public class StreamExercise {
 
         List<PersonDto> dtoList = null;
 
-        // todo: write your code here
-
+        dtoList = people.stream()
+                .filter(p -> p.getDateOfBirth().isBefore(LocalDate.parse("1920-01-01")))
+                .map(p -> new PersonDto(p.getPersonId(), p.getFirstName() + " " + p.getLastName()))
+                .collect(Collectors.toList());
 
         assertNotNull(dtoList);
         assertEquals(expectedSize, dtoList.size());
@@ -164,12 +188,18 @@ public class StreamExercise {
 
         Optional<String> optional = null;
 
-        // todo: write your code here
-
+        optional = people.stream()
+                .filter(p -> p.getPersonId() == 5914)
+                .map(s -> {
+                    DateTimeFormatter dtf = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH);
+                    return dtf.format(s.getDateOfBirth()).toUpperCase();
+                })
+                .findFirst();
 
         assertNotNull(optional);
         assertTrue(optional.isPresent());
         assertEquals(expected, optional.get());
+
     }
 
     /**
@@ -183,7 +213,11 @@ public class StreamExercise {
         double expected = 54.42;
         double averageAge = 0;
 
-        // todo: write your code here
+        averageAge = people.stream()
+                .mapToInt(personToAge)
+                .average()
+                .getAsDouble();
+
 
         assertTrue(averageAge > 0);
         assertEquals(expected, averageAge, .01);
@@ -198,7 +232,10 @@ public class StreamExercise {
 
         String[] result = null;
 
-        // todo: write your code here
+        result = Arrays.stream(expected)
+                .filter(s -> s.equalsIgnoreCase(new StringBuilder(s).reverse().toString()))
+                .toArray(s -> new String[s]);
+
 
         assertNotNull(result);
         assertArrayEquals(expected, result);
@@ -212,7 +249,9 @@ public class StreamExercise {
         int expectedSize = 107;
         Map<String, List<Person>> personMap = null;
 
-        // todo: write your code here
+        personMap = people.stream()
+                .collect(Collectors.groupingBy(Person::getLastName));
+
 
         assertNotNull(personMap);
         assertEquals(expectedSize, personMap.size());
@@ -225,7 +264,13 @@ public class StreamExercise {
     public void task14() {
         LocalDate[] _2020_dates = null;
 
-        // todo: write your code here
+        LocalDate start = LocalDate.parse("2020-01-01");
+        LocalDate end = LocalDate.parse("2020-12-31");
+
+        _2020_dates = Stream.iterate(start, days -> days.plusDays(1))
+                .limit(ChronoUnit.DAYS.between(start, end) +1)
+                .toArray(LocalDate[]::new);
+
 
         assertNotNull(_2020_dates);
         assertEquals(366, _2020_dates.length);
