@@ -7,6 +7,7 @@ import se.lexicon.vxo.model.PersonDto;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
@@ -90,7 +91,7 @@ public class StreamExercise {
 
         dates = people.stream()
                 .map(p -> p.getDateOfBirth())
-                        .collect(Collectors.toCollection(() -> new TreeSet<LocalDate>()));
+                .collect(Collectors.toCollection(TreeSet::new));
 
         assertNotNull(dates);
         assertTrue(dates instanceof TreeSet);
@@ -107,7 +108,9 @@ public class StreamExercise {
         Person[] result = null;
 
         // todo: write your code here
-
+        result = people.stream()
+                .filter(p -> p.getFirstName().equalsIgnoreCase("Erik"))
+                .toArray(Person[]::new);
 
         assertNotNull(result);
         assertEquals(expectedLength, result.length);
@@ -122,7 +125,10 @@ public class StreamExercise {
 
         Optional<Person> optional = null;
 
-        // todo: write your code here
+        optional = people.stream()
+                .filter(p -> p.getPersonId() == 5436)
+                .findFirst();
+        //.collect(Collectors.reducing((a, b) -> null));
 
 
         assertNotNull(optional);
@@ -139,7 +145,10 @@ public class StreamExercise {
 
         Optional<Person> optional = null;
 
-        // todo: write your code here
+        optional = people.stream()
+                .min(Comparator.comparing(Person::getDateOfBirth));
+        //.min((p1, p2) -> p1.getDateOfBirth().compareTo(p2.getDateOfBirth()));
+
 
         assertNotNull(optional);
         assertEquals(expectedBirthDate, optional.get().getDateOfBirth());
@@ -155,8 +164,10 @@ public class StreamExercise {
 
         List<PersonDto> dtoList = null;
 
-        // todo: write your code here
-
+        dtoList = people.stream()
+                .filter(p -> p.getDateOfBirth().isBefore(LocalDate.parse("1920-01-01")))
+                .map(p -> new PersonDto(p.getPersonId(), p.getFirstName() + " " + p.getLastName()))
+                .collect(Collectors.toList());
 
         assertNotNull(dtoList);
         assertEquals(expectedSize, dtoList.size());
@@ -174,12 +185,18 @@ public class StreamExercise {
 
         Optional<String> optional = null;
 
-        // todo: write your code here
-
+        optional = people.stream()
+                .filter(p -> p.getPersonId() == 5914)
+                .map(s -> {
+                    DateTimeFormatter dtf = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH);
+                    return dtf.format(s.getDateOfBirth()).toUpperCase();
+                })
+                .findFirst();
 
         assertNotNull(optional);
         assertTrue(optional.isPresent());
         assertEquals(expected, optional.get());
+
     }
 
     /**
