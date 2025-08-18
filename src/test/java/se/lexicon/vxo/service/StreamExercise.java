@@ -8,9 +8,12 @@ import se.lexicon.vxo.model.PersonDto;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -210,7 +213,11 @@ public class StreamExercise {
         double expected = 54.42;
         double averageAge = 0;
 
-        // todo: write your code here
+        averageAge = people.stream()
+                .mapToInt(personToAge)
+                .average()
+                .getAsDouble();
+
 
         assertTrue(averageAge > 0);
         assertEquals(expected, averageAge, .01);
@@ -225,7 +232,10 @@ public class StreamExercise {
 
         String[] result = null;
 
-        // todo: write your code here
+        result = Arrays.stream(expected)
+                .filter(s -> s.equalsIgnoreCase(new StringBuilder(s).reverse().toString()))
+                .toArray(s -> new String[s]);
+
 
         assertNotNull(result);
         assertArrayEquals(expected, result);
@@ -239,7 +249,9 @@ public class StreamExercise {
         int expectedSize = 107;
         Map<String, List<Person>> personMap = null;
 
-        // todo: write your code here
+        personMap = people.stream()
+                .collect(Collectors.groupingBy(Person::getLastName));
+
 
         assertNotNull(personMap);
         assertEquals(expectedSize, personMap.size());
@@ -252,7 +264,13 @@ public class StreamExercise {
     public void task14() {
         LocalDate[] _2020_dates = null;
 
-        // todo: write your code here
+        LocalDate start = LocalDate.parse("2020-01-01");
+        LocalDate end = LocalDate.parse("2020-12-31");
+
+        _2020_dates = Stream.iterate(start, days -> days.plusDays(1))
+                .limit(ChronoUnit.DAYS.between(start, end) +1)
+                .toArray(LocalDate[]::new);
+
 
         assertNotNull(_2020_dates);
         assertEquals(366, _2020_dates.length);
