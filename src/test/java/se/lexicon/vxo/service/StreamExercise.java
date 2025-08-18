@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.*;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,6 +30,8 @@ public class StreamExercise {
     public void task1() {
         List<Integer> integers = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
         integers.stream().forEach(integer -> System.out.println(integer));  //Using lambda
+
+
     }
 
     /**
@@ -38,7 +41,7 @@ public class StreamExercise {
     public void task2() {
         long amount = 0;
 
-        // todo: write your code here
+        amount = people.stream().count();
 
         assertEquals(10000, amount);
     }
@@ -53,6 +56,10 @@ public class StreamExercise {
 
         // todo: write your code here
 
+        amount = people.stream()
+                .filter(p -> p.getLastName().equals("Andersson")) //Equals eller equalsIgnoreCase??
+                .count();
+
         assertEquals(expected, amount);
     }
 
@@ -65,6 +72,9 @@ public class StreamExercise {
         List<Person> females = null;
 
         // todo: write your code here
+        females = people.stream()
+                .filter(p -> p.getGender() == Gender.FEMALE)
+                .collect(Collectors.toList());
 
         assertNotNull(females);
         assertEquals(expectedSize, females.size());
@@ -78,9 +88,9 @@ public class StreamExercise {
         int expectedSize = 8882;
         Set<LocalDate> dates = null;
 
-
-        // todo: write your code here
-
+        dates = people.stream()
+                .map(p -> p.getDateOfBirth())
+                        .collect(Collectors.toCollection(() -> new TreeSet<LocalDate>()));
 
         assertNotNull(dates);
         assertTrue(dates instanceof TreeSet);
