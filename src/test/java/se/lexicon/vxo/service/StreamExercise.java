@@ -7,8 +7,10 @@ import se.lexicon.vxo.model.PersonDto;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -39,6 +41,8 @@ public class StreamExercise {
         long amount = 0;
 
         // todo: write your code here
+        amount = PeopleImpl.getInstance().getPeople().stream().count();
+
 
         assertEquals(10000, amount);
     }
@@ -53,6 +57,9 @@ public class StreamExercise {
 
         // todo: write your code here
 
+        amount = PeopleImpl.getInstance().getPeople().stream()
+                .filter(person -> people.getFirst().equals("Andersson")).count();
+
         assertEquals(expected, amount);
     }
 
@@ -65,6 +72,10 @@ public class StreamExercise {
         List<Person> females = null;
 
         // todo: write your code here
+        females =PeopleImpl.getInstance().getPeople().stream()
+                .filter(person -> person.getGender().equals(Gender.FEMALE))
+                .collect(Collectors.toList());
+
 
         assertNotNull(females);
         assertEquals(expectedSize, females.size());
@@ -80,7 +91,8 @@ public class StreamExercise {
 
 
         // todo: write your code here
-
+        dates = PeopleImpl.getInstance().getPeople().stream()
+                .map(Person::getDateOfBirth).collect(Collectors.toCollection(TreeSet::new));
 
         assertNotNull(dates);
         assertTrue(dates instanceof TreeSet);
@@ -98,6 +110,9 @@ public class StreamExercise {
 
         // todo: write your code here
 
+        result = PeopleImpl.getInstance().getPeople().stream().
+                filter(person -> person.getFirstName().
+                        equals("Erik")).toArray(Person[]::new);
 
         assertNotNull(result);
         assertEquals(expectedLength, result.length);
@@ -113,7 +128,8 @@ public class StreamExercise {
         Optional<Person> optional = null;
 
         // todo: write your code here
-
+        optional = PeopleImpl.getInstance().getPeople().stream().
+                filter(person -> person.getPersonId() == 5436).findFirst();
 
         assertNotNull(optional);
         assertTrue(optional.isPresent());
@@ -130,6 +146,8 @@ public class StreamExercise {
         Optional<Person> optional = null;
 
         // todo: write your code here
+        optional = PeopleImpl.getInstance().getPeople().stream().
+                min(Comparator.comparing(Person::getDateOfBirth));
 
         assertNotNull(optional);
         assertEquals(expectedBirthDate, optional.get().getDateOfBirth());
@@ -146,7 +164,13 @@ public class StreamExercise {
         List<PersonDto> dtoList = null;
 
         // todo: write your code here
-
+        dtoList = PeopleImpl.getInstance().getPeople().stream().
+                filter(person -> person.getDateOfBirth().isBefore(date)).
+                map(person -> new PersonDto(
+                        person.getPersonId(),
+                        person.getFirstName(),
+                        person.getLastName())).
+                collect(Collectors.toList());
 
         assertNotNull(dtoList);
         assertEquals(expectedSize, dtoList.size());
@@ -165,7 +189,11 @@ public class StreamExercise {
         Optional<String> optional = null;
 
         // todo: write your code here
-
+        optional = PeopleImpl.getInstance().getPeople().stream()
+                .filter(person -> person.getPersonId() == personId)
+                .map(person -> person.getDateOfBirth()
+                        .format(DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy").withLocale(Locale.ENGLISH)).toUpperCase())
+                .findFirst();
 
         assertNotNull(optional);
         assertTrue(optional.isPresent());
